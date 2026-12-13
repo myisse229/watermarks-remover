@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#260d19"><title>Planning activité physique</title>
+<style>
+:root{--bg:#160b12;--panel:#28131f;--wine:#762b49;--gold:#e4bd82;--cream:#fff4e8;--muted:#c9aeb9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#54243a 0,#160b12 48%);color:var(--cream);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{width:min(920px,92vw);margin:auto;padding:28px 0 60px}.hero{text-align:center;padding:32px 16px}.eyebrow{letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-size:.72rem}.hero h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(2.2rem,7vw,4.2rem);line-height:1.04;margin:14px 0}.hero p{color:var(--muted);max-width:570px;margin:12px auto}
+.card{background:linear-gradient(145deg,#321827,#21101a);border:1px solid #704052;border-radius:22px;padding:22px;margin:16px 0;box-shadow:0 18px 45px #0004}
+button,input,select,textarea{font:inherit}button{border:0;border-radius:12px;padding:12px 17px;background:var(--gold);color:#28131d;font-weight:750;cursor:pointer}button.secondary{background:#4b2639;color:var(--cream);border:1px solid #87536a}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.gift{display:grid;place-items:center;min-height:170px;text-align:center}.gift button{font-size:1.05rem;padding:16px 24px}.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}label{color:var(--gold);font-size:.88rem}input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #765065;background:#1a0d15;color:var(--cream)}input[type=checkbox]{width:auto;accent-color:var(--gold);transform:scale(1.15)}
+h2{font-family:Georgia,serif;font-weight:500;color:var(--gold);margin:0 0 14px;font-size:1.7rem}.hint{color:var(--muted);font-size:.9rem}.activities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.activity{display:flex;gap:10px;align-items:flex-start;padding:12px;background:#1c0e17;border:1px solid #593248;border-radius:12px}.activity span{display:block}.activity small{color:var(--muted)}
+.entry{padding:14px;border:1px solid #684157;border-radius:14px;margin:10px 0;background:#1b0e16}.entry strong{color:var(--gold)}.entry button{padding:7px 10px;margin-top:8px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.notice{font-size:.83rem;color:var(--muted);border-left:3px solid var(--gold);padding-left:12px;margin-top:18px}
+footer{text-align:center;color:#aa8e9b;font-size:.8rem;margin-top:28px}
+@media(max-width:620px){.grid,.activities{grid-template-columns:1fr}.card{padding:17px}.hero{padding-top:18px}}
+</style></head>
+<body><main>
+<header class="hero"><div class="eyebrow">Une surprise à deux ✦ édition privée</div><h1>Planning activité<br>physique</h1><p>Un programme très sérieux… pour des activités qui le sont beaucoup moins. À vous de choisir le programme !</p></header>
+<section class="card gift" id="gift"><div><div style="font-size:3rem">🎁</div><h2>Une petite surprise t'attend</h2><p class="hint">À ouvrir uniquement si tu as envie de jouer le jeu.</p><button id="openGift">Ouvrir la boîte surprise 💋</button></div></section>
+<div id="app" class="hidden">
+<section class="card"><h2>📅 Composer votre rendez-vous</h2><p class="hint">Choisissez une date, une heure, un lieu et une ou plusieurs activités.</p>
+<div class="grid">
+<div class="field"><label for="date">Date</label><input id="date" type="date" required></div>
+<div class="field"><label for="time">Heure</label><input id="time" type="time" value="20:00" required></div>
+<div class="field full"><label for="place">Lieu</label><select id="place"><option>À la maison</option><option>À l'hôtel</option><option>En escapade</option><option>Dans un endroit surprise</option><option>Autre (préciser ci-dessous)</option></select></div>
+<div class="field full"><label for="customPlace">Précision sur le lieu (facultatif)</label><input id="customPlace" placeholder="Ex. : salon, chambre, adresse…"></div>
+</div></section>
+<section class="card"><h2>🔥 Le menu des activités</h2><div class="activities" id="activities"></div><p class="hint">Cochez les idées qui vous tentent. Vous pouvez aussi ajouter votre propre défi.</p>
+<div class="field"><label for="customActivity">Votre idée personnalisée</label><input id="customActivity" placeholder="Une idée à vous deux…"></div>
+<div class="actions"><button id="add">Ajouter au planning</button><button class="secondary" id="random">🎲 Surprends-nous</button></div></section>
+<section class="card"><h2>💌 Votre planning secret</h2><div id="list"><p class="hint">Aucun rendez-vous prévu pour le moment.</p></div>
+<div class="actions"><button class="secondary" id="export">Partager / exporter le planning</button><button class="secondary" id="clear">Tout effacer</button></div>
+<p class="notice">Le planning est enregistré sur cet appareil uniquement. Pour le partager, utilisez le bouton d'export. Chaque proposition se fait à deux, avec envie et consentement : un « non » ou un changement d'avis est toujours respecté.</p></section>
+</div><footer>Programme confidentiel • Deux adultes • Zéro pression, maximum complicité ❤️</footer>
+</main>
+<script>
+const ideas=[
+["💆","Massage à deux","Détente, huile et musique douce."],
+["👀","Jeu des regards","Un défi de séduction sans parler."],
+["💋","Pluie de bisous","Un parcours de bisous à inventer."],
+["🕯️","Soirée des cinq sens","Explorer les sensations, à votre rythme."],
+["🎭","Jeu de rôles léger","Inventer deux personnages et improviser."],
+["💌","Confessions coquines","Des questions complices, chacun son tour."],
+["🪶","Défi douceur","Plumes, tissus et sensations légères."],
+["💃","Danse rapprochée","Une chanson, deux personnes, zéro chorégraphie."],
+["🎲","Défi surprise","Tirer au sort une idée acceptée par vous deux."],
+["🛁","Pause bien-être","Un moment détente à partager."],
+["❤️","Pause câlins","Téléphones coupés, tendresse activée."],
+["✨","Soirée à inventer","Vous choisissez ensemble les règles du jeu."]
+];
+const $=id=>document.getElementById(id);let selected=[];
+ideas.forEach((a,i)=>{const label=document.createElement('label');label.className='activity';label.innerHTML='<input type="checkbox" value="'+i+'"><span><b>'+a[0]+' '+a[1]+'</b><small>'+a[2]+'</small></span>';$('activities').append(label)});
+let entries=JSON.parse(localStorage.getItem('couplePlannerEntries')||'[]');
+$('openGift').onclick=()=>{$('gift').classList.add('hidden');$('app').classList.remove('hidden');if(!$('date').value)$('date').value=new Date().toISOString().slice(0,10)};
+function save(){localStorage.setItem('couplePlannerEntries',JSON.stringify(entries));render()}
+function render(){const root=$('list');root.innerHTML='';if(!entries.length){root.innerHTML='<p class="hint">Aucun rendez-vous prévu pour le moment.</p>';return}entries.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).forEach((e,i)=>{const d=document.createElement('div');d.className='entry';d.innerHTML='<strong>💘 '+e.date+' à '+e.time+'</strong><div>📍 '+esc(e.place)+'</div><div style="margin-top:5px">'+e.items.map(esc).join(' · ')+'</div><button class="secondary" data-remove="'+i+'">Supprimer</button>';root.append(d)});root.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{entries.splice(+b.dataset.remove,1);save()})}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('add').onclick=()=>{const date=$('date').value,time=$('time').value;if(!date||!time){alert('Choisissez une date et une heure.');return}const items=[...document.querySelectorAll('#activities input:checked')].map(x=>ideas[+x.value][1]);if($('customActivity').value.trim())items.push($('customActivity').value.trim());if(!items.length){alert('Choisissez au moins une activité.');return}const place=$('customPlace').value.trim()||$('place').value;entries.push({date,time,place,items});document.querySelectorAll('#activities input').forEach(x=>x.checked=false);$('customActivity').value='';save()};
+$('random').onclick=()=>{document.querySelectorAll('#activities input').forEach(x=>x.checked=false);const boxes=[...document.querySelectorAll('#activities input')];boxes[Math.floor(Math.random()*boxes.length)].checked=true};
+$('clear').onclick=()=>{if(confirm('Effacer tout le planning sur cet appareil ?')){entries=[];save()}};
+$('export').onclick=()=>{const content='PLANNING ACTIVITÉ PHYSIQUE\n\n'+entries.map(e=>e.date+' • '+e.time+'\nLieu : '+e.place+'\nActivités : '+e.items.join(', ')).join('\n\n');const blob=new Blob([content],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='planning-activite-physique.txt';a.click();URL.revokeObjectURL(url)};
+render();
+</script></body></html>
